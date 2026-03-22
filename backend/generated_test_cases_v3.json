@@ -1,0 +1,2207 @@
+{
+  "flow_name": "P3fusion_SupportCenter_ComplexFlow",
+  "flow_id": "cc09111f-416b-424b-a116-3d3316b770d6",
+  "instance_id": "36cffd7b-00ae-4767-820f-4bb5c3dd5674",
+  "total_paths": 17,
+  "total_test_cases": 17,
+  "test_cases": [
+    {
+      "name": "Hours Check - Closed Path",
+      "description": "Tests that when hours of operation check determines center is closed, the flow plays closed message and disconnects",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-hours",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "CheckHoursOfOperation",
+                    "ActionParameters": {
+                      "HoursOfOperationId": "arn:aws:connect:us-east-1:039289871235:instance/36cffd7b-00ae-4767-820f-4bb5c3dd5674/operating-hours/33671db2-12b2-416a-8bbf-1d7994413c80"
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "ExecutionResult",
+                        "ExecutionResult": {
+                          "Value": "OutOfHour"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Support Center closed"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "4d6d18a6-8449-4281-bf9b-06e038ac23ff",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-1",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Hours Check Error Path",
+      "description": "Tests error handling when hours of operation check fails, verifies error message playback and call termination",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-hours-err",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "CheckHoursOfOperation",
+                    "ActionParameters": {
+                      "HoursOfOperationId": "arn:aws:connect:us-east-1:039289871235:instance/36cffd7b-00ae-4767-820f-4bb5c3dd5674/operating-hours/33671db2-12b2-416a-8bbf-1d7994413c80"
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Error occurred"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "ad5192a3-d71f-4118-b80e-1a4d58828e4c",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-2",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Welcome Message Error Path",
+      "description": "Tests error handling when welcome message fails after hours check passes",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-welcome-err",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "MessageParticipant",
+                    "ActionParameters": {
+                      "Text": "Welcome to P3fusion Support Center."
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Error occurred"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "2f684424-f7ef-4891-af7b-87bcd92016bf",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-3",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Menu Timeout Path",
+      "description": "Tests timeout behavior when no DTMF input is received within 10 seconds at main menu",
+      "priority": "P2",
+      "type": "timeout",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "No input received"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "939a6e7e-c49e-4487-950d-2b8795962846",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-4",
+      "path_type": "TIMEOUT_PATH"
+    },
+    {
+      "name": "Menu Invalid Input Path",
+      "description": "Tests invalid DTMF input handling - customer enters invalid option, receives error message, then goodbye and disconnect",
+      "priority": "P2",
+      "type": "invalid_input",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "9"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Not a valid option"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "a60b31af-c285-4974-ae7b-0c5108c1b550",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-5",
+      "path_type": "INVALID_INPUT"
+    },
+    {
+      "name": "Menu Invalid Input - Error on Goodbye",
+      "description": "Tests invalid menu input handling when goodbye message fails and call disconnects",
+      "priority": "P2",
+      "type": "invalid_input",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "9"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Not a valid option"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "cfcf4e60-a45b-40ce-ad89-8d34c09efacb",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-6",
+      "path_type": "INVALID_INPUT"
+    },
+    {
+      "name": "Menu Error Path",
+      "description": "Tests error handling when menu encounters system error during DTMF input processing",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-menu-error",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "GetParticipantInput",
+                    "ActionParameters": {
+                      "BlockId": "m"
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "1"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Error occurred"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "eb0d7dfd-e97e-45ef-9abf-1b0a6f805d85",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-7",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Account Check - Success Path",
+      "description": "Tests successful account lookup flow: hours open, welcome message, option 1 selected, Lambda succeeds, account number returned, goodbye",
+      "priority": "P1",
+      "type": "happy_path",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "1"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Your account number is"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "4d56bdd1-cdc5-4be9-81c7-50756efa085f",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-8",
+      "path_type": "HAPPY_PATH"
+    },
+    {
+      "name": "Account Check - Lambda Error",
+      "description": "Tests Lambda function error handling when account lookup fails, verifying technical issue message is played",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-lambda",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "InvokeLambdaFunction",
+                    "ActionParameters": {
+                      "LambdaFunctionARN": "arn:aws:lambda:us-east-1:039289871235:function:Banking"
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "1"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Technical issue with our"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "da6d3c77-26be-4e0d-a029-683526e58131",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-9",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Account Check - Lambda Error with Goodbye Failure",
+      "description": "Tests Lambda error handling when account lookup fails and goodbye message also fails, resulting in direct disconnect",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-lambda",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "InvokeLambdaFunction",
+                    "ActionParameters": {
+                      "LambdaFunctionARN": "arn:aws:lambda:us-east-1:039289871235:function:Banking"
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "1"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Technical issue with our"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "332af471-a41d-42fa-b47e-77324cb32b71",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-10",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Account Lookup Message Error Path",
+      "description": "Tests error handling when account lookup message fails after selecting option 1",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-pin-msg",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "MessageParticipant",
+                    "ActionParameters": {
+                      "Text": "Looking up your account. Please wait."
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "1"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Error occurred"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "d6be8e78-907b-460e-a2fd-75c12b539df6",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-11",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Account Number Read Error",
+      "description": "Tests error handling when account number message fails to play after successful Lambda lookup",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-r1-err",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "MessageParticipant",
+                    "ActionParameters": {
+                      "MessageId": "r1"
+                    },
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "1"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Error occurred"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "4ca77182-f731-42ef-ae4c-262633f46617",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-12",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Service Status Check - Happy Path",
+      "description": "Tests the service status check flow where customer selects option 2 to get system status information",
+      "priority": "P1",
+      "type": "happy_path",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "service status"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "2"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "All systems operational"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "58f8198c-bca6-4224-9de6-fc2cf54883b1",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-13",
+      "path_type": "HAPPY_PATH"
+    },
+    {
+      "name": "Service Status Error Path",
+      "description": "Tests error handling when service status message fails after option 2 selection",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [
+            {
+              "Identifier": "override-r2-err",
+              "Type": "OverrideSystemBehavior",
+              "Parameters": {
+                "Behavior": {
+                  "Type": "FlowAction",
+                  "Properties": {
+                    "ActionType": "MessageParticipant",
+                    "Strategy": {
+                      "Type": "MockResponse",
+                      "Response": {
+                        "Type": "Error"
+                      }
+                    }
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Press 2 for service"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "2"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Error occurred. Try again."
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "8a70fb3e-6725-4099-a73f-38aaf223abce",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-14",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Agent Transfer - Success",
+      "description": "Tests successful agent transfer path: hours open, welcome message, option 3 selected, queue update succeeds, connecting message plays",
+      "priority": "P1",
+      "type": "happy_path",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "check your account"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "3"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Connecting you to an"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "61ed5ba6-a853-46d5-b7a4-59c7474d24f2",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-15",
+      "path_type": "HAPPY_PATH"
+    },
+    {
+      "name": "Agent Transfer Queue Update Error",
+      "description": "Tests error handling when queue update fails during agent transfer request",
+      "priority": "P2",
+      "type": "error",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "speak with an agent"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "3"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Error occurred Try again"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "0549c643-c7ce-41ee-8c80-ee259a7286c4",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-16",
+      "path_type": "ERROR_PATH"
+    },
+    {
+      "name": "Feedback Submission Happy Path",
+      "description": "Customer calls during business hours, hears welcome message, selects option 4 for feedback, receives acknowledgment, hears goodbye, and call ends",
+      "priority": "P1",
+      "type": "happy_path",
+      "observations": [
+        {
+          "Identifier": "Interaction 1",
+          "Event": {
+            "Identifier": "evt-1",
+            "Type": "TestInitiated",
+            "Actor": "System",
+            "Properties": {}
+          },
+          "Actions": [],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 2"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 2",
+          "Event": {
+            "Identifier": "evt-2",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Press 4 for feedback"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-2",
+              "Type": "SendInstruction",
+              "Parameters": {
+                "Actor": "Customer",
+                "Instruction": {
+                  "Type": "DtmfInput",
+                  "Properties": {
+                    "Value": "4"
+                  }
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {
+            "NextObservations": [
+              "Interaction 3"
+            ]
+          }
+        },
+        {
+          "Identifier": "Interaction 3",
+          "Event": {
+            "Identifier": "evt-3",
+            "Type": "MessageReceived",
+            "Actor": "System",
+            "Properties": {
+              "MatchingCriteria": {
+                "Type": "Similarity"
+              },
+              "Text": "Thank you for your feedback"
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "act-3",
+              "Type": "TestControl",
+              "Parameters": {
+                "ActionType": "TestControl",
+                "Command": {
+                  "Type": "EndTest"
+                }
+              },
+              "Transitions": {}
+            }
+          ],
+          "Transitions": {}
+        }
+      ],
+      "id": "24edfa9e-73f3-45b7-8066-91a92a1af66e",
+      "source": "ai_auto",
+      "channel": "VOICE_CALL",
+      "path_id": "path-17",
+      "path_type": "HAPPY_PATH"
+    }
+  ],
+  "flow_understanding": {
+    "flowName": "P3fusion Support Center Contact Flow",
+    "entryBlockId": "h",
+    "blocks": [
+      {
+        "id": "h",
+        "type": "CheckHoursOfOperation",
+        "description": "Checks if the support center is currently open based on 24/7 operating hours in Asia/Kolkata timezone",
+        "observable": false,
+        "observableText": null,
+        "branches": [
+          {
+            "name": "Open",
+            "condition": "True",
+            "nextBlockId": "w"
+          },
+          {
+            "name": "Closed",
+            "condition": "False",
+            "nextBlockId": "cl"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "type": "MessageParticipant",
+        "description": "Plays welcome message to customer",
+        "observable": true,
+        "observableText": "Welcome to P3fusion Support Center.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "m"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "type": "GetParticipantInput",
+        "description": "Presents main menu with 4 options and waits for DTMF input with 10 second timeout",
+        "observable": true,
+        "observableText": "Press 1 to check your account. Press 2 for service status. Press 3 to speak with an agent. Press 4 for feedback.",
+        "branches": [
+          {
+            "name": "Press 1",
+            "condition": "1",
+            "nextBlockId": "pin"
+          },
+          {
+            "name": "Press 2",
+            "condition": "2",
+            "nextBlockId": "r2"
+          },
+          {
+            "name": "Press 3",
+            "condition": "3",
+            "nextBlockId": "r3"
+          },
+          {
+            "name": "Press 4",
+            "condition": "4",
+            "nextBlockId": "r4"
+          },
+          {
+            "name": "Timeout",
+            "condition": "InputTimeLimitExceeded",
+            "nextBlockId": "to"
+          },
+          {
+            "name": "Invalid Input",
+            "condition": "NoMatchingCondition",
+            "nextBlockId": "iv"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "pin",
+        "type": "MessageParticipant",
+        "description": "Informs customer that account lookup is in progress",
+        "observable": true,
+        "observableText": "Looking up your account. Please wait.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "lm"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "lm",
+        "type": "InvokeLambdaFunction",
+        "description": "Calls Banking Lambda function to retrieve account information. Function returns {accountNumber: '1234567890'}",
+        "observable": false,
+        "observableText": null,
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "r1"
+          },
+          {
+            "name": "Lambda Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "le"
+          }
+        ]
+      },
+      {
+        "id": "r1",
+        "type": "MessageParticipant",
+        "description": "Reads back the account number retrieved from Lambda function",
+        "observable": true,
+        "observableText": "Your account number is $.External.accountNumber.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "gb"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "le",
+        "type": "MessageParticipant",
+        "description": "Handles Lambda function errors by informing customer of technical issues",
+        "observable": true,
+        "observableText": "Technical issue with our systems. Try again later.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "gb"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "d"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "MessageParticipant",
+        "description": "Provides system status information to customer",
+        "observable": true,
+        "observableText": "All systems operational. Uptime 99.9 percent. No issues.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "gb"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "type": "UpdateContactTargetQueue",
+        "description": "Sets the contact to be routed to StudentSupport queue for agent transfer",
+        "observable": false,
+        "observableText": null,
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "r3b"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "r3b",
+        "type": "MessageParticipant",
+        "description": "Informs customer they are being connected to an agent",
+        "observable": true,
+        "observableText": "Connecting you to an agent. Please hold.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "d"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "d"
+          }
+        ]
+      },
+      {
+        "id": "r4",
+        "type": "MessageParticipant",
+        "description": "Acknowledges customer feedback submission",
+        "observable": true,
+        "observableText": "Thank you for your feedback. Recorded.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "gb"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "er"
+          }
+        ]
+      },
+      {
+        "id": "iv",
+        "type": "MessageParticipant",
+        "description": "Handles invalid menu selections by informing customer",
+        "observable": true,
+        "observableText": "Not a valid option. Call again.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "gb"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "d"
+          }
+        ]
+      },
+      {
+        "id": "to",
+        "type": "MessageParticipant",
+        "description": "Handles menu timeout when no input is received within 10 seconds",
+        "observable": true,
+        "observableText": "No input received. Goodbye.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "d"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "d"
+          }
+        ]
+      },
+      {
+        "id": "cl",
+        "type": "MessageParticipant",
+        "description": "Informs customer that support center is closed (though hours are 24/7)",
+        "observable": true,
+        "observableText": "Support Center closed. Call back later.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "d"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "d"
+          }
+        ]
+      },
+      {
+        "id": "er",
+        "type": "MessageParticipant",
+        "description": "Generic error handler for system errors",
+        "observable": true,
+        "observableText": "Error occurred. Try again.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "d"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "d"
+          }
+        ]
+      },
+      {
+        "id": "gb",
+        "type": "MessageParticipant",
+        "description": "Plays goodbye message before ending call",
+        "observable": true,
+        "observableText": "Thank you for calling P3fusion. Goodbye.",
+        "branches": [
+          {
+            "name": "Success",
+            "condition": "NextAction",
+            "nextBlockId": "d"
+          },
+          {
+            "name": "Error",
+            "condition": "NoMatchingError",
+            "nextBlockId": "d"
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "type": "DisconnectParticipant",
+        "description": "Terminates the contact and ends the call",
+        "observable": false,
+        "observableText": null,
+        "branches": []
+      }
+    ]
+  },
+  "paths": [
+    {
+      "pathId": "path-1",
+      "pathName": "Hours Check - Closed",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "cl",
+        "d"
+      ],
+      "description": "Hours check determines center is closed, plays closed message, disconnects"
+    },
+    {
+      "pathId": "path-2",
+      "pathName": "Hours Check - Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "er",
+        "d"
+      ],
+      "description": "Hours check encounters error, plays error message, disconnects"
+    },
+    {
+      "pathId": "path-3",
+      "pathName": "Welcome Message Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "er",
+        "d"
+      ],
+      "description": "Hours open, welcome message fails, plays error message, disconnects"
+    },
+    {
+      "pathId": "path-4",
+      "pathName": "Menu Timeout",
+      "pathType": "TIMEOUT_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "to",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, menu presented, no input received within timeout, goodbye message, disconnects"
+    },
+    {
+      "pathId": "path-5",
+      "pathName": "Menu Invalid Input",
+      "pathType": "INVALID_INPUT",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "iv",
+        "gb",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, menu presented, invalid option selected, invalid message, goodbye, disconnects"
+    },
+    {
+      "pathId": "path-6",
+      "pathName": "Menu Invalid Input - Error on Goodbye",
+      "pathType": "INVALID_INPUT",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "iv",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, menu presented, invalid option selected, invalid message, goodbye fails, disconnects"
+    },
+    {
+      "pathId": "path-7",
+      "pathName": "Menu Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "er",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, menu encounters error, plays error message, disconnects"
+    },
+    {
+      "pathId": "path-8",
+      "pathName": "Account Check - Success Path",
+      "pathType": "HAPPY_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "pin",
+        "lm",
+        "r1",
+        "gb",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 1 selected, account lookup message, Lambda succeeds, account number read back, goodbye, disconnects"
+    },
+    {
+      "pathId": "path-9",
+      "pathName": "Account Check - Lambda Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "pin",
+        "lm",
+        "le",
+        "gb",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 1 selected, account lookup message, Lambda fails, technical issue message, goodbye, disconnects"
+    },
+    {
+      "pathId": "path-10",
+      "pathName": "Account Check - Lambda Error with Goodbye Failure",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "pin",
+        "lm",
+        "le",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 1 selected, account lookup message, Lambda fails, technical issue message, goodbye fails, disconnects"
+    },
+    {
+      "pathId": "path-11",
+      "pathName": "Account Lookup Message Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "pin",
+        "er",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 1 selected, account lookup message fails, error message, disconnects"
+    },
+    {
+      "pathId": "path-12",
+      "pathName": "Account Number Read Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "pin",
+        "lm",
+        "r1",
+        "er",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 1 selected, account lookup succeeds, account number read fails, error message, disconnects"
+    },
+    {
+      "pathId": "path-13",
+      "pathName": "Service Status Check",
+      "pathType": "HAPPY_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "r2",
+        "gb",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 2 selected, service status message, goodbye, disconnects"
+    },
+    {
+      "pathId": "path-14",
+      "pathName": "Service Status Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "r2",
+        "er",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 2 selected, service status message fails, error message, disconnects"
+    },
+    {
+      "pathId": "path-15",
+      "pathName": "Agent Transfer - Success",
+      "pathType": "HAPPY_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "r3",
+        "r3b",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 3 selected, queue update succeeds, connecting message, disconnects (transfer to agent)"
+    },
+    {
+      "pathId": "path-16",
+      "pathName": "Agent Transfer - Queue Update Error",
+      "pathType": "ERROR_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "r3",
+        "er",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 3 selected, queue update fails, error message, disconnects"
+    },
+    {
+      "pathId": "path-17",
+      "pathName": "Feedback Submission",
+      "pathType": "HAPPY_PATH",
+      "orderedBlockIds": [
+        "h",
+        "w",
+        "m",
+        "r4",
+        "gb",
+        "d"
+      ],
+      "description": "Hours open, welcome plays, option 4 selected, feedback acknowledgment, goodbye, disconnects"
+    }
+  ]
+}
